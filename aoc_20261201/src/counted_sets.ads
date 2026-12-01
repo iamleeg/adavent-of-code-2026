@@ -4,7 +4,7 @@ package Counted_Sets is
    type Set is tagged private;
    
    function Count (Container : Set; Value : Integer) return Natural;
-   procedure Insert (Container : Set; Value : Integer);
+   procedure Insert (Container : in out Set; Value : Integer);
 
    private
    
