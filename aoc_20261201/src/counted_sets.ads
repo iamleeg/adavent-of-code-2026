@@ -4,7 +4,8 @@ package Counted_Sets is
    type Set is tagged private;
    
    function Count (Container : Set; Value : Integer) return Natural;
-   
+   procedure Insert (Container : Set; Value : Integer);
+
    private
    
    function Hash (Key : Integer) return Ada.Containers.Hash_Type is
