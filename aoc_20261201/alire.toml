@@ -1,0 +1,17 @@
+name = "aoc_20261201"
+description = "2026-12-01 Adavent of Code"
+version = "0.1.0-dev"
+
+authors = ["Graham Lee"]
+maintainers = ["Graham Lee <grahamlee@acm.org>"]
+maintainers-logins = ["iamleeg"]
+licenses = "GPL-3.0-or-later"
+website = ""
+tags = []
+
+executables = ["aoc_20261201"]
+
+[[actions]]
+type = "test"
+command = ["alr", "run"]
+directory = "tests"
