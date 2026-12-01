@@ -17,10 +17,32 @@ package body Counted_Set_Tests is
       Set : Counted_Sets.Set;
       Count : Integer;
    begin
-      Set.Insert(1);
-      Count := Counted_Sets.Count(Set, 1);
+      Set.Insert (1);
+      Count := Counted_Sets.Count (Set, 1);
       AUnit.Assertions.Assert (Count = 1, "Set should count its members.");
    end Test_Adding_Element_Counts_It;
+
+   procedure Test_Adding_Element_Twice_Counts_Two (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Set : Counted_Sets.Set;
+      Count : Integer;
+   begin
+      Set.Insert (1);
+      Set.Insert (1);
+      Count := Counted_Sets.Count (Set, 1);
+      AUnit.Assertions.Assert (Count = 2, "Set tracks multiple insertions.");
+   end Test_Adding_Element_Twice_Counts_Two;
+
+   procedure Test_Adding_Different_Elements_Counts_Each_Once (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Set : Counted_Sets.Set;
+      Count : Integer;
+   begin
+      Set.Insert (1);
+      Set.Insert (2);
+      Count := Counted_Sets.Count (Set, 1);
+      AUnit.Assertions.Assert (Count = 1, "Set tracks elements separately.");
+   end Test_Adding_Different_Elements_Counts_Each_Once;
 
    overriding
    function Name (T : Test_Case) return AUnit.Message_String is
@@ -36,10 +58,18 @@ package body Counted_Set_Tests is
         (Test    => T,
          Routine => Test_Zero_Count_In_New_Collection'Access,
          Name    => "Zero count in new collection");
-      AUnit.Test_Cases.Registration.Register_Routine
-        (Test    => T,
-         Routine => Test_Adding_Element_Counts_It'Access,
-         Name    => "Adding element counts it");
+         AUnit.Test_Cases.Registration.Register_Routine
+           (Test    => T,
+            Routine => Test_Adding_Element_Counts_It'Access,
+            Name    => "Adding element counts it");
+            AUnit.Test_Cases.Registration.Register_Routine
+              (Test    => T,
+               Routine => Test_Adding_Element_Twice_Counts_Two'Access,
+               Name    => "Adding element twice counts double");
+               AUnit.Test_Cases.Registration.Register_Routine
+                 (Test    => T,
+                  Routine => Test_Adding_Different_Elements_Counts_Each_Once'Access,
+                  Name    => "Elements counted separately");
    end Register_Tests;
 
 end Counted_Set_Tests;
