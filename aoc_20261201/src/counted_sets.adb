@@ -28,4 +28,17 @@ package body Counted_Sets is
          Integer_Maps.Insert (Container.Counts, Value, 1);
       end if;
    end Insert;
+   
+   function Members (Container : Set) return Member_Vectors.Vector is	
+      Result : Member_Vectors.Vector; 
+      Cursor : Integer_Maps.Cursor := Integer_Maps.First(Container.Counts);	
+   begin
+      while Integer_Maps.Has_Element (Cursor) loop
+         Result.Append
+         (Member'(Element => Integer_Maps.Key (Cursor),
+                  Count   => Natural (Integer_Maps.Element (Cursor))));
+         Integer_Maps.Next (Cursor);
+      end loop;
+      return Result;
+   end Members;   
 end Counted_Sets;
