@@ -86,7 +86,7 @@ package body Counted_Set_Tests is
    function Name (T : Test_Case) return AUnit.Message_String is
       pragma Unreferenced (T);
    begin
-      return AUnit.Format ("Sample Tests");
+      return AUnit.Format ("Counted Set Tests");
    end Name;
 
    overriding
