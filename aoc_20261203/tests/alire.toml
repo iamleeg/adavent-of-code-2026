@@ -1,0 +1,17 @@
+name = "aoc_20261203_tests"
+description = "Unit tests for aoc_20261203"
+version = "0.1.0-dev"
+
+authors = ["Graham Lee"]
+maintainers = ["Graham Lee <grahamlee@acm.org>"]
+maintainers-logins = ["iamleeg"]
+licenses = "GPL-3.0-or-later"
+
+executables = ["test_runner"]
+
+[[depends-on]]
+aoc_20261203 = "*"
+aunit = "*"
+
+[[pins]]
+aoc_20261203 = { path = ".." }
