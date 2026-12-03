@@ -28,7 +28,18 @@ package body Counted_Sets is
          Integer_Maps.Insert (Container.Counts, Value, 1);
       end if;
    end Insert;
-   
+
+   function "<" (Left, Right : Member) return Boolean is
+   begin
+      if Left.Count /= Right.Count then
+         return Left.Count > Right.Count;
+      else
+         return Left.Element < Right.Element;
+      end if;
+   end "<";
+
+   package Member_Sorting is new Member_Vectors.Generic_Sorting;
+
    function Members (Container : Set) return Member_Vectors.Vector is	
       Result : Member_Vectors.Vector; 
       Cursor : Integer_Maps.Cursor := Integer_Maps.First(Container.Counts);	
@@ -39,6 +50,7 @@ package body Counted_Sets is
                   Count   => Natural (Integer_Maps.Element (Cursor))));
          Integer_Maps.Next (Cursor);
       end loop;
+      Member_Sorting.Sort (Result);
       return Result;
    end Members;   
 end Counted_Sets;

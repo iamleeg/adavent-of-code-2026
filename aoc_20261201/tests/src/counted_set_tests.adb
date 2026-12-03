@@ -66,6 +66,22 @@ package body Counted_Set_Tests is
       AUnit.Assertions.Assert (First_Member.Count = 2, "Member correctly records Count");
    end Test_Retrieving_Members_Of_Nonempty_Set;
 
+   procedure Test_Members_Sorted_By_Frequency (T: in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Set : Counted_Sets.Set;
+      Members : Counted_Sets.Member_Vectors.Vector;
+      A_Member : Counted_Sets.Member;
+   begin
+      Counted_Sets.Insert (Set, 1);
+      Counted_Sets.Insert (Set, 3);
+      Counted_Sets.Insert (Set, 3);
+      Members := Counted_Sets.Members(Set);
+      A_Member := Counted_Sets.Member_Vectors.Element (Members, 1);
+      AUnit.Assertions.Assert (A_Member.Element = 3, "Most frequent member first");
+      A_Member := Counted_Sets.Member_Vectors.Element (Members, 2);
+      AUnit.Assertions.Assert (A_Member.Element = 1, "Least frequent member last");
+   end Test_Members_Sorted_By_Frequency;
+
    overriding
    function Name (T : Test_Case) return AUnit.Message_String is
       pragma Unreferenced (T);
@@ -95,6 +111,10 @@ package body Counted_Set_Tests is
       AUnit.Test_Cases.Registration.Register_Routine
          (Test    => T,
           Routine => Test_Retrieving_Members_Of_Empty_Set'Access,
+          Name    => "Members 0 for empty set");
+      AUnit.Test_Cases.Registration.Register_Routine
+         (Test    => T,
+          Routine => Test_Members_Sorted_By_Frequency'Access,
           Name    => "Members 0 for empty set");
    end Register_Tests;
 
