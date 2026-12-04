@@ -22,6 +22,8 @@ procedure Aoc_20261203 is
    File : Ada.Text_IO.File_Type;
    Map : TreeMaps.Map;
    C : Coordinate := (1, 1);
+   XMax : Positive := 1;
+   YMax : Positive := 1;
    Char : Character;
    SquareCount : Natural := 0;
 begin
@@ -43,13 +45,17 @@ begin
             TreeMaps.Insert (Map, C, Tree);
          end if;
    --     If it's '.' (or not #), advance the cursor row.
+         if C.X > XMax then
+            XMax := C.X;
+         end if;
+         if C.Y > YMax then
+            YMax := C.Y;
+         end if;
          C.X := C.X + 1;
       end if;
    end loop;
    --  5. Determine the largest row and column.
    declare
-      XMax : Positive := C.X;
-      YMax : Positive := C.Y;
       LargestSquare : Positive;
       Here, East, South, SouthEast : Coordinate;
    begin
@@ -58,17 +64,32 @@ begin
          Here := TreeMaps.Key (Current);
       --     If its row and column (x,y) are both smaller than the maximum:
          if Here.X < XMax and Here.Y < YMax then
-            LargestSquare := Positive'Min (XMax - Here.X, YMax - Here.Y);
+            --  Challenge 1: Largest square is distance to nearest edge (to southeast to avoid double-counting)
+            --  LargestSquare := Positive'Min (XMax - Here.X, YMax - Here.Y);
+            --  Challenge 2: Largest square is distance to furthest edge—means some overcounting but catches everything
+            LargestSquare := Positive'Max (XMax - Here.X, YMax - Here.Y);
+            --  Challenge 2: For each value I from 1 up to the edge of the map:
             for I in 1 .. LargestSquare loop
-      --        For each value I from 1 up to the edge of the map:
-               East := (Here.X + I, Here.Y);
-               South := (Here.X, Here.Y + I);
-               SouthEast := (Here.X + I, Here.Y + I);
-      --          If there's a Tree at (x+I, y), (x, y+I) _and_ (x+I, y+I):
-               if Map.Contains (East) and Map.Contains (South) and Map.Contains(SouthEast) then
-      --            Increment the square count.
-                  SquareCount := SquareCount + 1;
-               end if;
+               --  Challenge 2: For each value J from 0 to the edge of the map:
+               for J in 0 .. LargestSquare loop
+                  --  Precondition: all coords would be in (1..XMax, 1..YMax), corrects for earlier overcounting
+                  declare
+                     FurthestEast : Integer := Here.X + I;
+                     FurthestSouth : Integer := Here.Y + I + J;
+                     FurthestWest : Integer := Here.X - J;
+                  begin
+                     if FurthestEast <= XMax and FurthestSouth <= YMax and FurthestWest > 0 then
+                        East := (FurthestEast, Here.Y + J);
+                        South := (FurthestWest, Here.Y + I);
+                        SouthEast := (Here.X + I - J, FurthestSouth);
+               --          If there's a Tree at each spot:
+                        if Map.Contains (East) and Map.Contains (South) and Map.Contains(SouthEast) then
+               --            Increment the square count.
+                           SquareCount := SquareCount + 1;
+                        end if;
+                     end if;
+                  end;
+               end loop;
             end loop;
          end if;
       end loop;
