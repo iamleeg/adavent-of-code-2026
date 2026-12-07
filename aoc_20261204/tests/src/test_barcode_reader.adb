@@ -9,13 +9,14 @@ function Satisfies_Barcode
    (Instructions : Instruction_Conversions.Symbol_Vectors.Vector;
     Barcode_Data : Barcode_Conversions.Symbol_Vectors.Vector) return Boolean is
     First_Instruction : Natural := Instructions.First_Index;
-    Instruction_Length : Natural := Instructions.Last_Index - Instructions.First_Index;
+    Instruction_Length : Natural := Instructions.Last_Index - Instructions.First_Index + 1;
 begin
    for I in Barcode_Data.First_Index .. Barcode_Data.Last_Index loop
       declare
          Symbol : BarcodeEntry := Barcode_Data (I);
          BarcodeChar : Character := Barcode_Conversions.Character_Of (Symbol);
-         InstructionIndex : Positive := First_Instruction + (Instruction_Length mod I); 
+         EffectiveInstructionIndex : Natural := I - Barcode_Data.First_Index;
+         InstructionIndex : Positive := First_Instruction + (EffectiveInstructionIndex mod Instruction_Length); 
          InstructionChar : Character := Instruction_Conversions.Character_Of (Instructions (InstructionIndex));
       begin
          if (Symbol /= '?' and BarcodeChar /= InstructionChar) then
@@ -74,6 +75,18 @@ begin
        "Repeat short instructions");
 end Test_Instructions_Loop_To_Barcode_Length;
 
+procedure Test_Example_In_Rubric (T : in out AUnit.Test_Cases.Test_Case'Class) is
+   pragma Unreferenced(T);
+   Barcode_Data : constant Barcode.Barcode_Conversions.Symbol_Vectors.Vector :=
+      Barcode.Barcode_Conversions.To_Vector ("rgbrgbrgbr");
+   Instructions : constant Barcode.Instruction_Conversions.Symbol_Vectors.Vector :=
+      Barcode.Instruction_Conversions.To_Vector ("rgb");
+begin
+   AUnit.Assertions.Assert
+      (Satisfies_Barcode (Instructions, Barcode_Data),
+       "Example from problem rubric");
+end Test_Example_In_Rubric;
+
 overriding
 function Name (T : Test_Case) return AUnit.Message_String is
    pragma Unreferenced (T);
@@ -100,6 +113,10 @@ begin
    (Test => T,
    Routine => Test_Instructions_Loop_To_Barcode_Length'Access,
    Name => "Loop instructions to reach required length");
+   AUnit.Test_Cases.Registration.Register_Routine
+   (Test => T,
+   Routine => Test_Example_In_Rubric'Access,
+   Name => "Use longer worked example");
 end Register_Tests;
 
 end Test_Barcode_Reader;
