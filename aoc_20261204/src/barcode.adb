@@ -63,7 +63,7 @@ package body Barcode is
    begin
       for B of Barcode_Data loop
          if B /= '?' then
-            S.Insert (To_Instruction (B));
+            S.Include (To_Instruction (B));
          end if;
       end loop;
       return S;
