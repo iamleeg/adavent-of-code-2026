@@ -1,4 +1,7 @@
 with Symbol_Conversions;
+with Ada.Containers.Ordered_Sets;
+
+use Ada.Containers;
 
 package Barcode is
 
@@ -19,4 +22,10 @@ package Barcode is
       Barcode_Data : Barcode_Conversions.Symbol_Vectors.Vector) return Boolean;
 
    function To_Instruction (B : BarcodeEntry) return Instruction;
+
+   package Instruction_Sets is new Ordered_Sets
+      (Element_Type => Instruction);
+
+   function Unique_Instructions (Barcode_Data : Barcode_Conversions.Symbol_Vectors.Vector) return Instruction_Sets.Set;
+
 end Barcode;

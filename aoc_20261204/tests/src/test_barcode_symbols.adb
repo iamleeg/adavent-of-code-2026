@@ -1,26 +1,11 @@
-with Ada.Containers.Ordered_Sets;
 with AUnit.Assertions;
+with Ada.Containers;
 with Barcode;
 
 package body Test_Barcode_Symbols is
 
 use Barcode;
-use Ada.Containers;
-
-package Instruction_Sets is new Ordered_Sets
-   (Element_Type => Instruction);
-
-function Unique_Instructions (Barcode_Data : Barcode_Conversions.Symbol_Vectors.Vector) return Instruction_Sets.Set
-is
-   S : Instruction_Sets.Set;
-begin
-   for B of Barcode_Data loop
-      if B /= '?' then
-         S.Insert (To_Instruction (B));
-      end if;
-   end loop;
-   return S;
-end Unique_Instructions;
+use type Ada.Containers.Count_Type;
 
 procedure Test_Empty_Set_For_Pure_Wildcards (T : in out AUnit.Test_Cases.Test_Case'Class) is
    pragma Unreferenced (T);

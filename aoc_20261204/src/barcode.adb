@@ -55,4 +55,17 @@ package body Barcode is
       end if;
       return Instruction_Conversions.To_Symbol (C);
    end To_Instruction;
+
+
+   function Unique_Instructions (Barcode_Data : Barcode_Conversions.Symbol_Vectors.Vector) return Instruction_Sets.Set
+   is
+      S : Instruction_Sets.Set;
+   begin
+      for B of Barcode_Data loop
+         if B /= '?' then
+            S.Insert (To_Instruction (B));
+         end if;
+      end loop;
+      return S;
+   end Unique_Instructions;
 end Barcode;
