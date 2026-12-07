@@ -25,6 +25,18 @@ begin
       "Identical character works");
 end Test_Same_Character_Satisfies_Barcode;
 
+procedure Test_Character_Satisfies_Wildcard (T : in out AUnit.Test_Cases.Test_Case'Class) is
+   pragma Unreferenced(T);
+   Barcode_Data : constant Barcode_Conversions.Symbol_Vectors.Vector :=
+      Barcode_Conversions.To_Vector ("?");
+   Instructions : constant Instruction_Conversions.Symbol_Vectors.Vector :=
+      Instruction_Conversions.To_Vector ("r");
+begin
+   AUnit.Assertions.Assert
+      (Satisfies_Barcode (Instructions, Barcode_Data),
+       "Wildcard matching works");
+end Test_Character_Satisfies_Wildcard;
+
 overriding
 function Name (T : Test_Case) return AUnit.Message_String is
    pragma Unreferenced (T);
