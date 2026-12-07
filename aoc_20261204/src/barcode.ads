@@ -14,4 +14,8 @@ package Barcode is
    package Instruction_Conversions is
       new Symbol_Conversions (Instruction, Image_Char);
 
+   function Satisfies_Barcode
+      (Instructions : Instruction_Conversions.Symbol_Vectors.Vector;
+      Barcode_Data : Barcode_Conversions.Symbol_Vectors.Vector) return Boolean;
+
 end Barcode;
