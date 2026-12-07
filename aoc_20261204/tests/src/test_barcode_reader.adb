@@ -8,8 +8,18 @@ use Barcode;
 function Satisfies_Barcode
    (Instructions : Instruction_Conversions.Symbol_Vectors.Vector;
     Barcode_Data : Barcode_Conversions.Symbol_Vectors.Vector) return Boolean is
-   pragma Unreferenced(Instructions, Barcode_Data);
 begin
+   for I in Barcode_Data.First_Index .. Barcode_Data.Last_Index loop
+      declare
+         Symbol : BarcodeEntry := Barcode_Data (I);
+         BarcodeChar : Character := Barcode_Conversions.Character_Of (Symbol);
+         InstructionChar : Character := Instruction_Conversions.Character_Of (Instructions (I));
+      begin
+         if (Symbol /= '?' and BarcodeChar /= InstructionChar) then
+            return False;
+         end if;
+      end;
+   end loop;
    return True;
 end Satisfies_Barcode;
 
@@ -37,6 +47,19 @@ begin
        "Wildcard matching works");
 end Test_Character_Satisfies_Wildcard;
 
+procedure Test_Wrong_Character_Is_No_Match (T : in out AUnit.Test_Cases.Test_Case'Class) is
+   pragma Unreferenced(T);
+   Barcode_Data : constant Barcode_Conversions.Symbol_Vectors.Vector :=
+      Barcode_Conversions.To_Vector ("o");
+   Instructions : constant Instruction_Conversions.Symbol_Vectors.Vector :=
+      Instruction_Conversions.To_Vector ("r");
+begin
+   AUnit.Assertions.Assert
+      (Satisfies_Barcode (Instructions, Barcode_Data) = False,
+       "Incorrect character is no match");
+end Test_Wrong_Character_Is_No_Match;
+
+
 overriding
 function Name (T : Test_Case) return AUnit.Message_String is
    pragma Unreferenced (T);
@@ -51,6 +74,14 @@ begin
    (Test => T,
    Routine => Test_Same_Character_Satisfies_Barcode'Access,
    Name => "Single-character identical strings match");
+   AUnit.Test_Cases.Registration.Register_Routine
+   (Test => T,
+   Routine => Test_Character_Satisfies_Wildcard'Access,
+   Name => "Single-character string matches single wildcard");
+   AUnit.Test_Cases.Registration.Register_Routine
+   (Test => T,
+   Routine => Test_Wrong_Character_Is_No_Match'Access,
+   Name => "Different single character doesn't match");
 end Register_Tests;
 
 end Test_Barcode_Reader;
