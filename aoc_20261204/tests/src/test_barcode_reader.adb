@@ -8,12 +8,15 @@ use Barcode;
 function Satisfies_Barcode
    (Instructions : Instruction_Conversions.Symbol_Vectors.Vector;
     Barcode_Data : Barcode_Conversions.Symbol_Vectors.Vector) return Boolean is
+    First_Instruction : Natural := Instructions.First_Index;
+    Instruction_Length : Natural := Instructions.Last_Index - Instructions.First_Index;
 begin
    for I in Barcode_Data.First_Index .. Barcode_Data.Last_Index loop
       declare
          Symbol : BarcodeEntry := Barcode_Data (I);
          BarcodeChar : Character := Barcode_Conversions.Character_Of (Symbol);
-         InstructionChar : Character := Instruction_Conversions.Character_Of (Instructions (I));
+         InstructionIndex : Positive := First_Instruction + (Instruction_Length mod I); 
+         InstructionChar : Character := Instruction_Conversions.Character_Of (Instructions (InstructionIndex));
       begin
          if (Symbol /= '?' and BarcodeChar /= InstructionChar) then
             return False;
@@ -59,6 +62,17 @@ begin
        "Incorrect character is no match");
 end Test_Wrong_Character_Is_No_Match;
 
+procedure Test_Instructions_Loop_To_Barcode_Length (T : in out AUnit.Test_Cases.Test_Case'Class) is
+   pragma Unreferenced(T);
+   Barcode_Data : constant Barcode_Conversions.Symbol_Vectors.Vector :=
+      Barcode_Conversions.To_Vector ("rr");
+   Instructions : constant Instruction_Conversions.Symbol_Vectors.Vector :=
+      Instruction_Conversions.To_Vector ("r");
+begin
+   AUnit.Assertions.Assert
+      (Satisfies_Barcode (Instructions, Barcode_Data),
+       "Repeat short instructions");
+end Test_Instructions_Loop_To_Barcode_Length;
 
 overriding
 function Name (T : Test_Case) return AUnit.Message_String is
@@ -82,6 +96,10 @@ begin
    (Test => T,
    Routine => Test_Wrong_Character_Is_No_Match'Access,
    Name => "Different single character doesn't match");
+   AUnit.Test_Cases.Registration.Register_Routine
+   (Test => T,
+   Routine => Test_Instructions_Loop_To_Barcode_Length'Access,
+   Name => "Loop instructions to reach required length");
 end Register_Tests;
 
 end Test_Barcode_Reader;
