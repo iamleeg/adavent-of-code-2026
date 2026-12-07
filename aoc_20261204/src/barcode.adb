@@ -128,35 +128,58 @@ package body Barcode is
 
    function Generate_Program (Code : String) return String is
       V : Barcode_Conversions.Symbol_Vectors.Vector := Barcode_Conversions.To_Vector (Code); -- raise if incompatible
+      N : constant Positive := Positive (V.Length);
    begin
-      --  Base case: if barcode has one character, return it (arbitrarily picking if wildcard)
-      if V.Length = 1 then
+      --  Base case: single-character barcode
+      if N = 1 then
          if V (V.First_Index) = '?' then
             return "r";
          else
             return String'(1 => Image_Char (To_Instruction (V (V.First_Index))));
          end if;
-      else
-         declare
-            Instructions_Needed : Instruction_Sets.Set := Unique_Instructions (V);
-         begin
-            --  Degenerate case : all-wildcard barcode
-            if Instructions_Needed.Is_Empty then
-               return "r";
-            end if;
-            for I in Instructions_Needed.Length .. V.Length loop
-               declare
-                  All_Programs : constant Program_Sets.Set := Find_Programs (Instructions_Needed, Positive (I));
-               begin
-                  for P of All_Programs loop
-                     if Satisfies_Barcode (P, V) then
-                        return Instruction_Conversions.To_String (P);
-                     end if;
-                  end loop;
-               end;
-            end loop;
-            raise Constraint_Error with "No program in length range satisfies constraints";
-         end;
       end if;
+      declare
+         Instructions_Needed : constant Instruction_Sets.Set := Unique_Instructions (V);
+      begin
+         --  Degenerate case: all-wildcard barcode, any single instruction satisfies it
+         if Instructions_Needed.Is_Empty then
+            return "r";
+         end if;
+         --  For each candidate program length L (increasing), try to derive a satisfactory program.
+         for L in Instructions_Needed.Length .. V.Length loop
+            declare
+               LPos     : constant Positive := Positive (L);
+               Slots    : array (0 .. LPos - 1) of Character := (others => ASCII.NUL);
+               Feasible : Boolean := True;
+            begin
+               for I in V.First_Index .. V.Last_Index loop
+                  declare
+                     R : constant Natural := (I - V.First_Index) mod LPos;
+                     C : constant Character := Barcode_Conversions.Character_Of (V (I));
+                  begin
+                     if C /= '?' then
+                        if Slots (R) = ASCII.NUL then
+                           Slots (R) := C;
+                        elsif Slots (R) /= C then
+                           Feasible := False;
+                           exit;
+                        end if;
+                     end if;
+                  end;
+               end loop;
+               if Feasible then
+                  declare
+                     P : String (1 .. LPos);
+                  begin
+                     for J in P'Range loop
+                        P (J) := (if Slots (J - 1) = ASCII.NUL then 'r' else Slots (J - 1));
+                     end loop;
+                     return P;
+                  end;
+               end if;
+            end;
+         end loop;
+         raise Constraint_Error with "No program in length range satisfies constraints";
+      end;
    end Generate_Program;
 end Barcode;
