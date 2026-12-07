@@ -140,6 +140,10 @@ package body Barcode is
          declare
             Instructions_Needed : Instruction_Sets.Set := Unique_Instructions (V);
          begin
+            --  Degenerate case : all-wildcard barcode
+            if Instructions_Needed.Is_Empty then
+               return "r";
+            end if;
             for I in Instructions_Needed.Length .. V.Length loop
                declare
                   All_Programs : constant Program_Sets.Set := Find_Programs (Instructions_Needed, Positive (I));
