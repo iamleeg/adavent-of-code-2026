@@ -18,4 +18,5 @@ package Barcode is
       (Instructions : Instruction_Conversions.Symbol_Vectors.Vector;
       Barcode_Data : Barcode_Conversions.Symbol_Vectors.Vector) return Boolean;
 
+   function To_Instruction (B : BarcodeEntry) return Instruction;
 end Barcode;

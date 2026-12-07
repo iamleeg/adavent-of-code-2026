@@ -1,4 +1,5 @@
 with Test_Barcode_Reader;
+with Test_Barcode_Symbols;
 
 package body Test_Suite is
 
@@ -7,6 +8,7 @@ package body Test_Suite is
         new AUnit.Test_Suites.Test_Suite;
    begin
       Ret.Add_Test (new Test_Barcode_Reader.Test_Case);
+      Ret.Add_Test (new Test_Barcode_Symbols.Test_Case);
       return Ret;
    end Suite;
 

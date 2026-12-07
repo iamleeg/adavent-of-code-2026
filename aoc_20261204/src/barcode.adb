@@ -47,4 +47,12 @@ package body Barcode is
       return True;
    end Satisfies_Barcode;
 
+   function To_Instruction (B : BarcodeEntry) return Instruction is
+   C : Character := Barcode_Conversions.Character_Of (B);
+   begin
+      if B = '?' then
+         raise Constraint_Error with "No instruction produces a wildcard";
+      end if;
+      return Instruction_Conversions.To_Symbol (C);
+   end To_Instruction;
 end Barcode;

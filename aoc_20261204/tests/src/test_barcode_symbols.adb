@@ -5,19 +5,24 @@ with Barcode;
 package body Test_Barcode_Symbols is
 
 use Barcode;
+use Ada.Containers;
 
-package Instruction_Sets is new Ada.Containers.Ordered_Sets
+package Instruction_Sets is new Ordered_Sets
    (Element_Type => Instruction);
 
 function Unique_Instructions (Barcode_Data : Barcode_Conversions.Symbol_Vectors.Vector) return Instruction_Sets.Set
 is
    S : Instruction_Sets.Set;
-   pragma Unused(Barcode_Data);
 begin
+   for B of Barcode_Data loop
+      if B /= '?' then
+         S.Insert (To_Instruction (B));
+      end if;
+   end loop;
    return S;
 end Unique_Instructions;
 
-procedure Test_Empty_Set_For_Pure_Wildcards (T : in out Test_Case'Class) is
+procedure Test_Empty_Set_For_Pure_Wildcards (T : in out AUnit.Test_Cases.Test_Case'Class) is
    pragma Unreferenced (T);
    B : constant Barcode.Barcode_Conversions.Symbol_Vectors.Vector :=
       Barcode.Barcode_Conversions.To_Vector("???");
@@ -25,6 +30,16 @@ procedure Test_Empty_Set_For_Pure_Wildcards (T : in out Test_Case'Class) is
 begin
    AUnit.Assertions.Assert(S.Length = 0, "No instructions needed");
 end Test_Empty_Set_For_Pure_Wildcards;
+
+procedure Test_Unit_Set_For_Single_Character_Barcode (T : in out AUnit.Test_Cases.Test_Case'Class) is
+   pragma Unreferenced (T);
+   B : constant Barcode.Barcode_Conversions.Symbol_Vectors.Vector :=
+      Barcode.Barcode_Conversions.To_Vector("r");
+   S : constant Instruction_Sets.Set := Unique_Instructions (B);
+begin
+   AUnit.Assertions.Assert(S.Length = 1, "One instruction needed");
+   AUnit.Assertions.Assert(S.Contains ('r'), "Code from barcode is in instructions set");
+end Test_Unit_Set_For_Single_Character_Barcode;
 
 overriding
 function Name (T : Test_Case) return AUnit.Message_String is
@@ -39,6 +54,10 @@ begin
    AUnit.Test_Cases.Registration.Register_Routine
    (Test => T,
    Routine => Test_Empty_Set_For_Pure_Wildcards'Access,
+   Name => "No instructions required for pure wildcard barcode");
+   AUnit.Test_Cases.Registration.Register_Routine
+   (Test => T,
+   Routine => Test_Unit_Set_For_Single_Character_Barcode'Access,
    Name => "No instructions required for pure wildcard barcode");
 end Register_Tests;
 
